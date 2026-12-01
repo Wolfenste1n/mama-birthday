@@ -190,6 +190,17 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
 .stamp.next{color:#B9A6A0;transform:rotate(-1.5deg);grid-column:1/3;aspect-ratio:auto;border-radius:16px;padding:16px}
 .stamp.next .pl{font-size:1.6rem}
 .stamp.stamped{animation:stampIn .5s ease both}
+.stamps{row-gap:30px}
+.stamp.photo{position:relative;padding:0;overflow:visible}
+.stamp .ph{position:absolute;inset:7px;border-radius:inherit;overflow:hidden;background:#F4EBE6}
+.stamp.sq .ph{border-radius:11px}
+.stamp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;-webkit-user-drag:none}
+.stamp .ph img.on{opacity:1}
+.stamp .tg{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(-3deg);background:#FFFDF9;border:2px solid currentColor;border-radius:999px;
+  padding:1px 12px 2px;font-family:var(--hand);font-size:1.3rem;font-weight:700;text-transform:none;letter-spacing:0;white-space:nowrap;z-index:2;line-height:1.2}
+.stamp .dots{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:5px;z-index:2}
+.stamp .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.3)}
+.stamp .dots i.on{background:#fff}
 @keyframes stampIn{0%{transform:scale(1.6);opacity:0}60%{transform:scale(.92);opacity:1}}
 
 [tabindex]:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
@@ -306,13 +317,13 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
     <div class="wrap">
       <div class="eyebrow reveal">паспорт путешествий</div>
       <h2 class="reveal">Где мы были вместе</h2>
-      <p class="sub reveal">Нажми на штамп, чтобы открыть фото</p>
+      <p class="sub reveal">Нажимай на штампы, чтобы листать фото</p>
       <div class="passport reveal">
         <div class="stamps">
-          <button class="stamp s1" data-trip="kt"><span>Алматы</span><span class="pl">Кок-Тобе</span><span class="ct">2 фото ♥</span></button>
-          <button class="stamp sq s2" data-trip="mt"><span>горы</span><span class="pl">Шымбулак</span><span class="ct">1 фото ❄</span></button>
-          <button class="stamp sq s3" data-trip="db"><span>ОАЭ</span><span class="pl">Дубай</span><span class="ct">4 фото ☀</span></button>
-          <button class="stamp s4" data-trip="sea"><span>у воды</span><span class="pl">Море</span><span class="ct">1 фото 〰</span></button>
+          <button class="stamp photo s1" data-trip="kt" aria-label="Кок-Тобе"><span class="ph"><img src="img/p02_s.jpg" alt="Кок-Тобе" class="on" loading="lazy" decoding="async"><img src="img/p03_s.jpg" alt="Кок-Тобе" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i></span><span class="tg">Кок-Тобе</span></button>
+          <button class="stamp photo sq s2" data-trip="mt" aria-label="Шымбулак"><span class="ph"><img src="img/p05_s.jpg" alt="Шымбулак" class="on" loading="lazy" decoding="async"></span><span class="tg">Шымбулак</span></button>
+          <button class="stamp photo sq s3" data-trip="db" aria-label="Дубай"><span class="ph"><img src="img/p07_s.jpg" alt="Дубай" class="on" loading="lazy" decoding="async"><img src="img/p09_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p08_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p06_s.jpg" alt="Дубай" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><span class="tg">Дубай</span></button>
+          <button class="stamp photo s4" data-trip="sea" aria-label="Море"><span class="ph"><img src="img/p19_s.jpg" alt="Море" class="on" loading="lazy" decoding="async"></span><span class="tg">Море</span></button>
           <button class="stamp next" data-trip="next"><span class="pl">Следующее путешествие…</span><span>скоро вместе ✈</span></button>
         </div>
       </div>
@@ -440,12 +451,18 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
       setTimeout(function(){ requestAnimationFrame(anim); },700); } }); },{threshold:.6}).observe(tn); }
 
   // ---------- Travel passport ----------
-  var trips={ kt:[["p02","Кок-Тобе"],["p03","Огни вечернего города"]], mt:[["p05","Солнце в горах"]],
-    db:[["p07","Дубай"],["p09","Под колесом обозрения"],["p08","Ветер и солнце"],["p06","Шопинг-режим 😄"]], sea:[["p19","Море"]] };
-  document.querySelectorAll('.stamp').forEach(function(st){ st.addEventListener('click',function(){ var k=st.getAttribute('data-trip');
-    if(k==='next'){ var r=st.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,90);
-      st.querySelector('.pl').textContent='Выбирай, куда поедем, мама 💗'; return; }
-    openLb(0,trips[k]); }); });
+  var reduceM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.stamp.photo').forEach(function(st,si){
+    var imgs=st.querySelectorAll('.ph img'), dots=st.querySelectorAll('.dots i'), k=0, timer=null;
+    function show(n){ imgs[k].classList.remove('on'); if(dots[k]) dots[k].classList.remove('on'); k=(n+imgs.length)%imgs.length;
+      imgs[k].classList.add('on'); if(dots[k]) dots[k].classList.add('on'); }
+    function auto(){ if(imgs.length<2||reduceM) return; clearInterval(timer); timer=setInterval(function(){ show(k+1); }, 3400+si*400); }
+    st.addEventListener('click',function(){ if(imgs.length>1){ show(k+1); auto(); } else { st.classList.remove('stamped'); void st.offsetWidth; st.classList.add('stamped'); } });
+    auto();
+  });
+  var nx=document.querySelector('.stamp.next');
+  nx.addEventListener('click',function(){ var r=nx.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,90);
+    nx.querySelector('.pl').textContent='Выбирай, куда поедем, мама 💗'; });
 
   // ---------- Reveal on scroll ----------
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
