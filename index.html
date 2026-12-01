@@ -192,7 +192,12 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
 .stamp.stamped{animation:stampIn .5s ease both}
 .stamps{row-gap:30px}
 .stamp.photo{position:relative;padding:0;overflow:visible}
-.stamp .ph{position:absolute;inset:7px;border-radius:inherit;overflow:hidden;background:#F4EBE6}
+.stamp .ph{position:absolute;inset:7px;border-radius:inherit;overflow:hidden;background:#F4EBE6;opacity:0;transform:scale(.4) rotate(-12deg);transition:opacity .45s ease,transform .55s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+.stamp.open .ph{opacity:1;transform:none}
+.stamp .cv{display:flex;flex-direction:column;align-items:center;transition:opacity .3s}
+.stamp.open .cv{opacity:0}
+.stamp .tg,.stamp .dots{opacity:0;transition:opacity .3s .15s}
+.stamp.open .tg,.stamp.open .dots{opacity:1}
 .stamp.sq .ph{border-radius:11px}
 .stamp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;-webkit-user-drag:none}
 .stamp .ph img.on{opacity:1}
@@ -317,13 +322,13 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
     <div class="wrap">
       <div class="eyebrow reveal">паспорт путешествий</div>
       <h2 class="reveal">Где мы были вместе</h2>
-      <p class="sub reveal">Нажимай на штампы, чтобы листать фото</p>
+      <p class="sub reveal">Нажми на штамп, чтобы открыть фото</p>
       <div class="passport reveal">
         <div class="stamps">
-          <button class="stamp photo s1" data-trip="kt" aria-label="Кок-Тобе"><span class="ph"><img src="img/p02_s.jpg" alt="Кок-Тобе" class="on" loading="lazy" decoding="async"><img src="img/p03_s.jpg" alt="Кок-Тобе" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i></span><span class="tg">Кок-Тобе</span></button>
-          <button class="stamp photo sq s2" data-trip="mt" aria-label="Шымбулак"><span class="ph"><img src="img/p05_s.jpg" alt="Шымбулак" class="on" loading="lazy" decoding="async"></span><span class="tg">Шымбулак</span></button>
-          <button class="stamp photo sq s3" data-trip="db" aria-label="Дубай"><span class="ph"><img src="img/p07_s.jpg" alt="Дубай" class="on" loading="lazy" decoding="async"><img src="img/p09_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p08_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p06_s.jpg" alt="Дубай" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><span class="tg">Дубай</span></button>
-          <button class="stamp photo s4" data-trip="sea" aria-label="Море"><span class="ph"><img src="img/p19_s.jpg" alt="Море" class="on" loading="lazy" decoding="async"></span><span class="tg">Море</span></button>
+          <button class="stamp photo s1" data-trip="kt" aria-label="Кок-Тобе"><span class="cv"><span>Алматы</span><span class="pl">Кок-Тобе</span><span class="ct">2 фото ♥</span></span><span class="ph"><img src="img/p02_s.jpg" alt="Кок-Тобе" class="on" loading="lazy" decoding="async"><img src="img/p03_s.jpg" alt="Кок-Тобе" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i></span><span class="tg">Кок-Тобе</span></button>
+          <button class="stamp photo sq s2" data-trip="mt" aria-label="Шымбулак"><span class="cv"><span>горы</span><span class="pl">Шымбулак</span><span class="ct">1 фото ❄</span></span><span class="ph"><img src="img/p05_s.jpg" alt="Шымбулак" class="on" loading="lazy" decoding="async"></span><span class="tg">Шымбулак</span></button>
+          <button class="stamp photo sq s3" data-trip="db" aria-label="Дубай"><span class="cv"><span>ОАЭ</span><span class="pl">Дубай</span><span class="ct">4 фото ☀</span></span><span class="ph"><img src="img/p07_s.jpg" alt="Дубай" class="on" loading="lazy" decoding="async"><img src="img/p09_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p08_s.jpg" alt="Дубай" loading="lazy" decoding="async"><img src="img/p06_s.jpg" alt="Дубай" loading="lazy" decoding="async"></span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span><span class="tg">Дубай</span></button>
+          <button class="stamp photo s4" data-trip="sea" aria-label="Море"><span class="cv"><span>у воды</span><span class="pl">Море</span><span class="ct">1 фото 〰</span></span><span class="ph"><img src="img/p19_s.jpg" alt="Море" class="on" loading="lazy" decoding="async"></span><span class="tg">Море</span></button>
           <button class="stamp next" data-trip="next"><span class="pl">Следующее путешествие…</span><span>скоро вместе ✈</span></button>
         </div>
       </div>
@@ -452,13 +457,16 @@ footer .small{color:var(--soft);margin-top:10px;font-size:.95rem}
 
   // ---------- Travel passport ----------
   var reduceM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.stamp.photo').forEach(function(st,si){
-    var imgs=st.querySelectorAll('.ph img'), dots=st.querySelectorAll('.dots i'), k=0, timer=null;
-    function show(n){ imgs[k].classList.remove('on'); if(dots[k]) dots[k].classList.remove('on'); k=(n+imgs.length)%imgs.length;
+  document.querySelectorAll('.stamp.photo').forEach(function(st){
+    var imgs=st.querySelectorAll('.ph img'), dots=st.querySelectorAll('.dots i'), k=0;
+    function show(n){ imgs[k].classList.remove('on'); if(dots[k]) dots[k].classList.remove('on'); k=n;
       imgs[k].classList.add('on'); if(dots[k]) dots[k].classList.add('on'); }
-    function auto(){ if(imgs.length<2||reduceM) return; clearInterval(timer); timer=setInterval(function(){ show(k+1); }, 3400+si*400); }
-    st.addEventListener('click',function(){ if(imgs.length>1){ show(k+1); auto(); } else { st.classList.remove('stamped'); void st.offsetWidth; st.classList.add('stamped'); } });
-    auto();
+    st.addEventListener('click',function(){
+      if(!st.classList.contains('open')){ show(0); st.classList.add('open');
+        var r=st.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,24); }
+      else if(k<imgs.length-1){ show(k+1); }
+      else { st.classList.remove('open'); }
+    });
   });
   var nx=document.querySelector('.stamp.next');
   nx.addEventListener('click',function(){ var r=nx.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,90);
